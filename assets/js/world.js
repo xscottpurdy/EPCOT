@@ -2254,10 +2254,12 @@ async function loadWorldData(){
     );
 
 
-  worldSections =
-    await supabaseGet(
-      'world_sections?select=*&order=sort_order.asc'
-    );
+  // Lore uses the released-only API; keep the old flat lore rows out of the player World cache.
+  const loreParent = worldSupersections.find(item => item.key === 'lore');
+  worldSections = await supabaseGet(
+    'world_sections?select=*&order=sort_order.asc' +
+    (loreParent ? `&supersection_id=neq.${encodeURIComponent(loreParent.id)}` : '')
+  );
 
 
   worldCampaignVisibility =
@@ -3752,6 +3754,12 @@ function openWorldSupersection(
   }
 
 
+  if (supersection.key === 'lore' && window.epcotLore) {
+    closeWorldDetail();
+    window.epcotLore.open({mode:'player',campaign:getWorldCampaign()});
+    return;
+  }
+
   worldActiveTarget = {
 
     type:
@@ -4731,6 +4739,7 @@ function redrawWorldActiveTarget(){
    ===================================================== */
 
 function closeWorldDetail(){
+  if(window.epcotLore?.isOpen())window.epcotLore.close();
 
   worldActiveTarget =
     null;

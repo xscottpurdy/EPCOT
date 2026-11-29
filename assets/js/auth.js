@@ -293,6 +293,8 @@ async function epcotLogin(
 
 async function epcotLogout(){
 
+  window.epcotLore?.lock?.();
+
   sessionStorage.removeItem(
     EPCOT_ACCOUNT_SESSION_KEY
   );

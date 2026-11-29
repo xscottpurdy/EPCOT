@@ -2372,6 +2372,10 @@ function renderDmWorldControlBar(){
           Editor
         </button>
 
+        <button class="dm-world-switch" type="button" data-dm-world-action="lore-library">
+          Lore Library
+        </button>
+
       </div>
 
 
@@ -4334,6 +4338,15 @@ function renderDmWorldEditorParent(
   item,
   draggable = true
 ){
+  // Avoid accidental deletion/reparenting of legacy sections referenced by the lore hierarchy.
+  if (item.key === 'lore') return `
+    <article class="dm-world-editor-parent">
+      <div class="dm-world-editor-parent-head">
+        <div><h3>${dmWorldEscape(item.name)}</h3><div class="dm-world-help">Collections · books · pages · campaign visibility</div>
+        <div class="dm-world-badges">${dmWorldVisibilityBadge('supersection',item,'hero')}${dmWorldVisibilityBadge('supersection',item,'villain')}</div></div>
+        <div class="dm-world-editor-actions"><button class="dm-world-btn primary" type="button" data-dm-world-action="lore-library">Open Lore Control</button></div>
+      </div>
+    </article>`;
 
   const children =
     dmWorldSectionsFor(
@@ -7220,6 +7233,13 @@ function handleDmWorldClick(
       .dmWorldAction;
 
 
+  if (action === 'lore-library') {
+    DM_WORLD.explorerTarget = null;
+    closeDmWorldDetailOverlay();
+    window.epcotLore?.open({mode:'admin',campaign:DM_WORLD.campaign});
+    return;
+  }
+
   if(
     action ===
     'mode'
@@ -7306,6 +7326,12 @@ function handleDmWorldClick(
     action ===
     'explorer-supersection'
   ){
+    if (dmWorldSupersection(button.dataset.worldId)?.key === 'lore' && window.epcotLore) {
+      DM_WORLD.explorerTarget = null;
+      closeDmWorldDetailOverlay();
+      window.epcotLore.open({mode:'preview',campaign:DM_WORLD.campaign});
+      return;
+    }
 
     DM_WORLD.explorerTarget = {
       type:

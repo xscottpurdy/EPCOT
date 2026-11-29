@@ -1,0 +1,13 @@
+# EPCOT World Discovery: Lore Library, revision 3
+
+## Installation
+Extract EPCOT-main and copy its contents into your existing working repository. Commit and push to GitHub as usual. No extra login, password or lore key is required. The live EPCOT database already has the new functions installed. Do not run the older SQL reference files unless repairing a separate database installation.
+
+## Players
+World Discovery > Lore uses the existing World Discovery detail panel and the active reality's style. Collections use normal section cards; books retain decorative/custom covers. Select a book to open its first released reading immediately. Previous/Next and the selector navigate between released chapters and neighboring books. Multi-chapter books use page numbering and a short page-turn transition (disabled for reduced-motion settings). Player notes use a shared campaign-specific panel, with explicit Save Notes. Earlier legacy notes are retained. The Iteration remains separate.
+
+## DM
+DM Dashboard > World Discovery > Editor > Lore > Open Lore Control. One master catalog for shared titles, text, covers, illustrations, connections and DM details. Existing differing campaign-specific DM notes are combined for reference until you save a shared version; the original legacy data is retained. Player notes are selected by campaign, and the Hero/Villain Show/Hide controls remain independent. Visibility and suggestions are manual, never driven by the Rose Clock. To create content: Add collection at the library root, Add book inside a collection, Add chapter from a book or reading. A new book includes one first reading. New readings are hidden by default. Delete moves records into Deleted lore (soft deletion); restore preserves original content, associated notes and visibility. Existing cross-listed books are shared, so deleting one removes it from every collection. Change cover accepts an HTTPS hosted image URL; clear it to restore the decorative cover.
+
+## Database / testing
+The new live RPC is epcot_lore_manage. Shared DM detail overrides and reversible deletion use world_lore_shared_details and world_lore_trash. Database create, add chapter, shared edit, independent reveal, delete, restore and notes preservation were tested in a rolled-back transaction. Browser tests used simulated database responses and exercised native player reading, notes, next book/page, hidden-chapter exclusion, shared DM edits, campaign notes selector, add/delete/restore. Live deployment through GitHub has not been tested. The existing trusted-group account scheme is retained; it is not hardened authorization against technical users. No service-role key is included.
