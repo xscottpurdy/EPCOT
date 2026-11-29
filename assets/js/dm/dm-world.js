@@ -3667,11 +3667,9 @@ function renderDmWorldSupersectionDetail(
           OVERVIEW
         </div>
 
-        <div class="dm-world-detail-description">${
+        <div class="dm-world-detail-description world-rich-content">${
             item.description
-              ? dmWorldEscape(
-                  String(item.description).trim().replace(/^[ \t]+/gm,'')
-                )
+              ? window.epcotWorldRichText.render(item.description)
               : 'No published information yet.'
           }</div>
 
@@ -3830,11 +3828,9 @@ function renderDmWorldSectionDetail(
           OVERVIEW
         </div>
 
-        <div class="dm-world-detail-description">${
+        <div class="dm-world-detail-description world-rich-content">${
             item.description
-              ? dmWorldEscape(
-                  String(item.description).trim().replace(/^[ \t]+/gm,'')
-                )
+              ? window.epcotWorldRichText.render(item.description)
               : 'No published information yet.'
           }</div>
 
@@ -4842,12 +4838,7 @@ function openDmWorldSupersectionModal(
             Description
           </label>
 
-          <textarea
-            id="dmWorldDescription"
-          >${dmWorldEscape(
-            item?.description ||
-            ''
-          )}</textarea>
+          ${window.epcotWorldRichText.editorMarkup(item?.description)}
 
         </div>
 
@@ -4992,6 +4983,7 @@ function openDmWorldSupersectionModal(
   document.body.appendChild(
     backdrop
   );
+  window.epcotWorldRichText.mountEditor(backdrop, item?.description);
 
 }
 
@@ -5189,12 +5181,7 @@ function openDmWorldSectionModal(
             Description
           </label>
 
-          <textarea
-            id="dmWorldDescription"
-          >${dmWorldEscape(
-            item?.description ||
-            ''
-          )}</textarea>
+          ${window.epcotWorldRichText.editorMarkup(item?.description)}
 
         </div>
 
@@ -5426,6 +5413,7 @@ function openDmWorldSectionModal(
   document.body.appendChild(
     backdrop
   );
+  window.epcotWorldRichText.mountEditor(backdrop, item?.description);
 
 }
 
@@ -5679,12 +5667,7 @@ async function saveDmWorldItem(){
           null,
 
         description:
-          dmWorldById(
-            'dmWorldDescription'
-          )
-            ?.value
-            .trim() ||
-          null,
+          dmWorldById('dmWorldDescription')?.worldRichValue() ?? null,
 
         map_url:
           dmWorldById(
@@ -5836,12 +5819,7 @@ async function saveDmWorldItem(){
           null,
 
         description:
-          dmWorldById(
-            'dmWorldDescription'
-          )
-            ?.value
-            .trim() ||
-          null,
+          dmWorldById('dmWorldDescription')?.worldRichValue() ?? null,
 
         map_url:
           dmWorldById(

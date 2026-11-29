@@ -523,30 +523,8 @@ function applyWorldCampaignVisibility(){
    FORMAT DESCRIPTION
    ===================================================== */
 
-function formatWorldDescription(
-  value
-){
-
-  const escaped =
-    worldEscapeHtml(
-      String(value ?? '').trim().replace(/^[ \t]+/gm,'').replaceAll('Burns Gardens','Burns Preserve')
-    );
-
-
-  return escaped
-    .replaceAll(
-      '\r\n',
-      '\n'
-    )
-    .replaceAll(
-      '\n\n',
-      '</p><p>'
-    )
-    .replaceAll(
-      '\n',
-      '<br>'
-    );
-
+function formatWorldDescription(value){
+  return window.epcotWorldRichText.render(String(value ?? '').replaceAll('Burns Gardens','Burns Preserve'));
 }
 
 
@@ -2611,7 +2589,7 @@ function renderWorldOverviewCard(
         }
 
 
-        <div class="world-overview-description">
+        <div class="world-overview-description world-rich-content">
 
           ${
             epcot.description
@@ -3584,6 +3562,22 @@ function getWorldAccentClass(
    DETAIL HEADER
    ===================================================== */
 
+function renderWorldDetailNavigation(type, item){
+  let siblings;
+  if(type === 'section'){
+    const parent = getWorldSupersectionById(item.supersection_id);
+    siblings = parent?.visible_to_players ? getVisibleSectionsForSupersection(parent.id) : [];
+  } else {
+    const groups = [ ['epcot','hub','green_belt','residential_ring'], [WORLD_UNBOUND_KEY], WORLD_OUTER_RING_KEYS, WORLD_SYSTEM_KEYS ];
+    const keys = groups.find(group => group.includes(item.key)) || [];
+    siblings = keys.map(getWorldSupersectionByKey).filter(entry => entry?.visible_to_players && entry.key !== 'lore');
+  }
+  const index = siblings.findIndex(entry => entry.id === item.id);
+  const arrow = (target, direction, symbol) => `<button type="button" class="world-detail-close" ${target ? `data-world-action="open-${type}" data-world-${type}-id="${worldEscapeHtml(target.id)}"` : 'disabled'} aria-label="${direction}${target ? ': '+worldEscapeHtml(target.name) : ' record'}" title="${target ? direction+': '+worldEscapeHtml(target.name) : direction+' record'}">${symbol}</button>`;
+  return `<div class="world-detail-nav" role="group" aria-label="Record navigation">${arrow(index > 0 ? siblings[index-1] : null,'Previous','←')}${arrow(index >= 0 ? siblings[index+1] : null,'Next','→')}<button class="world-detail-close" type="button" data-world-action="close-detail" aria-label="Close World detail" title="Close">×</button></div>`;
+}
+
+
 function renderWorldDetailHeader(
   item
 ){
@@ -3635,14 +3629,7 @@ function renderWorldDetailHeader(
       </div>
 
 
-      <button
-        class="world-detail-close"
-        type="button"
-        data-world-action="close-detail"
-        aria-label="Close World detail"
-      >
-        ×
-      </button>
+      ${renderWorldDetailNavigation('supersection',item)}
 
 
     </header>
@@ -3824,13 +3811,7 @@ function openWorldSupersection(
           supersection.description
 
             ? `
-                <div>
-
-                  <p>${formatWorldDescription(
-                      supersection.description
-                    )}</p>
-
-                </div>
+                <div class="world-rich-content">${formatWorldDescription(supersection.description)}</div>
               `
 
             : `
@@ -4067,14 +4048,7 @@ function openWorldSection(
   </div>
 
 
-  <button
-    class="world-detail-close"
-    type="button"
-    data-world-action="close-detail"
-    aria-label="Close World detail"
-  >
-    ×
-  </button>
+  ${renderWorldDetailNavigation('section',section)}
 
 
 </header>
@@ -4096,13 +4070,7 @@ function openWorldSection(
           section.description
 
             ? `
-                <div>
-
-                  <p>${formatWorldDescription(
-                      section.description
-                    )}</p>
-
-                </div>
+                <div class="world-rich-content">${formatWorldDescription(section.description)}</div>
               `
 
             : `
